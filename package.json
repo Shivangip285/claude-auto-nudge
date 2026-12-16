@@ -1,0 +1,49 @@
+{
+  "name": "claude-auto-nudge",
+  "version": "0.1.0",
+  "description": "Wraps Claude Code in a pty and auto-nudges it when it stalls on 'No response from API \u00b7 Retrying in \u2026'",
+  "bin": {
+    "claude-auto-nudge": "bin/claude-nudge.js",
+    "cnudge": "bin/claude-nudge.js"
+  },
+  "main": "src/detect.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepublishOnly": "npm test",
+    "test:contract": "node --test test/contract/*.test.js",
+    "demo": "node scripts/stall-demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@lydell/node-pty": "^1.1.0"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "test/contract/fake-api.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "claude",
+    "claude-code",
+    "anthropic",
+    "retry",
+    "nudge",
+    "pty",
+    "cli"
+  ],
+  "author": "YOUR NAME <you@example.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR-USER/claude-auto-nudge.git"
+  },
+  "homepage": "https://github.com/YOUR-USER/claude-auto-nudge#readme",
+  "bugs": {
+    "url": "https://github.com/YOUR-USER/claude-auto-nudge/issues"
+  }
+}

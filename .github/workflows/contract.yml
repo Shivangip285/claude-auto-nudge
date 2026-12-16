@@ -1,0 +1,36 @@
+name: contract (real Claude Code)
+# Runs the wrapper against the REAL Claude Code binary, with a fake local Anthropic API that never answers the first requests.
+# Purpose: notice when a Claude Code update changes the stream-json protocol that claude-auto-nudge depends on.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'   # every Monday 06:00 UTC, to catch new Claude Code releases
+jobs:
+  contract:
+    name: ${{ matrix.os }} / claude ${{ matrix.claude }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # Only the pinned known-good version on Linux blocks the build; everything else is an early-warning signal.
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,  claude: '2.1.346', experimental: false }   # version verified by the author
+          - { os: ubuntu-latest,  claude: latest,    experimental: true }    # canary: did a new release break us?
+          - { os: macos-latest,   claude: '2.1.346', experimental: true }
+          - { os: windows-latest, claude: '2.1.346', experimental: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund @anthropic-ai/claude-code@${{ matrix.claude }}
+      - name: Locate the claude binary
+        run: node -e "const p=require('path');require('fs').appendFileSync(process.env.GITHUB_ENV,'CONTRACT_CLAUDE='+p.resolve('node_modules','.bin',process.platform==='win32'?'claude.cmd':'claude')+'\n')"
+      - run: node_modules/.bin/claude --version || npx claude --version
+        shell: bash
+      - run: npm run test:contract
